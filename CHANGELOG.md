@@ -2,19 +2,43 @@
 
 All notable changes to **VikingWeapons** will be documented in this file.
 
+## [0.3.0] - 2026-11-03
+
+### Added
+- **Secondary Attack Overhaul**: Added Sword Riposte, Claw Kick-to-Pounce leap chain, Sledge Haft Jab for rapid interrupts, and 2H Battleaxe Hook & Drag.
+- **Log Splitter Trait**: 1H Battleaxes deal bonus secondary chop damage against felled trees and fallen timber logs.
+- **Fist Combat Tuning**: Added dedicated attack speed and damage multipliers for crafted fist and claw weapons.
+- **Shield Poise Retaliation**: Blocking attacks now deals poise damage to attackers, with massive poise bursts on timed parries.
+
+### Changed
+- **Bare-Hand Separation**: Unarmed bare hands retain the classic kick secondary while only crafted claws execute the pounce leap combo.
+- **Organized Configuration**: Restructured all settings into sequential weapon categories with master category toggles at the top.
+
+### Fixed
+- **Atgeir Secondary Scaling**: Fixed knockback scaling on polearm spin attacks and removed redundant tooltip trait lines.
+
 ## [0.2.0] - 2026-10-25
 
 ### Added
 - **Knives Archetype Overhaul**: Primary combo attacks deliver Slashing damage, while combo finishers and leap attacks deal heavy Piercing strikes.
 - **Swords Secondary Calibration**: Added secondary damage multiplier and cleave configuration options.
-- **Dynamic Config Reloading**: Automatic in-game weapon profile re-registration upon configuration changes.
+- **Dynamic Config Reloading**: Automatic in-game weapon profile and prefab re-registration upon configuration changes.
+- **1H Axe Log Splitter**: Secondary overhead chop deals bonus Chop damage against felled trees and fallen logs.
+- **Fists & Claws Speed Calibration**: Added configurable attack animation speed multipliers for primary punches and secondary kicks.
+- **Secondary Weapon Overhauls**: Riposte counter-thrust for 1H swords, kick-to-pounce chain for claws, haft jab for sledges, and hook & drag for battleaxes.
+
+### Changed
+- **Configuration Hierarchy**: Reorganized settings into clean per-weapon sections with top-level master toggles and seamless migration from legacy configs.
+
+### Fixed
+- **Atgeir Secondary Knockback**: Resolved redundant tooltip traits and extraneous combat logging on secondary spin attacks while maintaining dynamic knockback scaling.
 
 ## [0.1.0] - 2026-10-25
 
 ### Added
-- **1H Spear Overhaul**: Spears are gripped forward for natural underhand thrusts, +0.6m forward reach, and lowered hitboxes to strike small ground prey reliably.
-- **Hamstring Throw Slow**: Spear throwing attacks inflict a 30% movement slow on hit targets for 6 seconds.
-- **Tactical Secondary Conversions**: Distinct functional damage profiles for heavy attacks: Piercing sword thrusts, Blunt battleaxe pommel pokes, Slashing atgeir cleaves, and Piercing knife leap attacks.
-- **Knife Archetype Overhaul**: Horizontal primary combo swings convert to pure Slashing damage, while combo finishers and leap stabs deliver high-damage Piercing strikes.
-- **Primary Weapon Cleave Profiles**: Multi-target cleave on sword and battleaxe swings through VikingLib's cleave engine without split damage penalties.
-- **Responsive Attack Cadence**: Accelerated secondary windup animations on 1H Axes and Maces for fluid, competitive combat pacing.
+- **1H Spear Overhaul & Hamstring**: Forward underhand thrusts with +0.6m reach and lowered hitboxes; throws inflict a 30% Hamstring slow for 6 seconds.
+- **Tactical Secondary Conversions**: Distinct damage profiles for heavy attacks: Piercing sword thrusts, Blunt battleaxe pommel pokes, Slashing atgeir spins, and Piercing knife leaps.
+- **Weapon Cleave Engine**: Primary swings on swords (25%), battleaxes (40%), and 1H axes (35%) cleave multiple foes without split damage penalties.
+- **Stagger Executioner**: Mace secondary uppercuts deliver a 4.0Ã— damage multiplier against staggered foes (6.0Ã— total damage).
+- **Knife Archetype Overhaul**: Primary swings convert to Slashing damage, while combo finishers and leap stabs deliver Piercing strikes.
+- **Responsive Attack Cadence**: Accelerated secondary windup animations on 1H Axes and Clubs for fluid combat pacing.

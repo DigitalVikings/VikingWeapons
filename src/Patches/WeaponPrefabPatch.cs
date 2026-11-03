@@ -61,13 +61,57 @@ namespace VikingWeapons.Patches
                     }
                 }
 
-                // 2. Polearm (Atgeir) Secondary Stagger Multiplier
+                // 2. Polearm (Atgeir) Secondary Knockback & Stagger
                 if (ModConfig.PolearmOverhaulEnabled.Value && shared.m_skillType == Skills.SkillType.Polearms)
                 {
                     if (shared.m_secondaryAttack != null)
                     {
-                        shared.m_secondaryAttack.m_staggerMultiplier = ModConfig.PolearmSecondaryStaggerMultiplier.Value;
+                        shared.m_secondaryAttack.m_staggerMultiplier = 1.0f; // Neutral stagger multiplier (atgeir secondary relies on knockback crowd control)
+                        // Vanilla secondary has 5.0x forceMultiplier; scale relative to baseline vanilla spin
+                        shared.m_secondaryAttack.m_forceMultiplier = 5.0f * ModConfig.PolearmSecondaryKnockbackMultiplier.Value;
                     }
+                }
+
+                // 3. Club / Mace Secondary Stagger Multiplier
+                if (ModConfig.ClubOverhaulEnabled.Value && shared.m_skillType == Skills.SkillType.Clubs &&
+                    shared.m_itemType == ItemDrop.ItemData.ItemType.OneHandedWeapon)
+                {
+                    if (shared.m_secondaryAttack != null)
+                    {
+                        shared.m_secondaryAttack.m_staggerMultiplier = ModConfig.ClubSecondaryStaggerMultiplier.Value;
+                    }
+                }
+
+                // 4. Sledgehammer Secondary Attack (Haft Jab)
+                if (ModConfig.SledgeSecondaryEnabled.Value && shared.m_skillType == Skills.SkillType.Clubs &&
+                    shared.m_itemType == ItemDrop.ItemData.ItemType.TwoHandedWeapon)
+                {
+                    if (shared.m_secondaryAttack == null)
+                    {
+                        shared.m_secondaryAttack = new Attack();
+                    }
+                    shared.m_secondaryAttack.m_attackAnimation = "battleaxe_secondary";
+                    shared.m_secondaryAttack.m_attackType = Attack.AttackType.Horizontal;
+                    shared.m_secondaryAttack.m_hitTerrain = true;
+                    shared.m_secondaryAttack.m_attackStamina = 12f;
+                    shared.m_secondaryAttack.m_speedFactor = 0.2f;
+                    shared.m_secondaryAttack.m_speedFactorRotation = 0.2f;
+                    shared.m_secondaryAttack.m_damageMultiplier = ModConfig.SledgeSecondaryDamageRatio.Value;
+                    shared.m_secondaryAttack.m_forceMultiplier = 2.0f;
+                    shared.m_secondaryAttack.m_staggerMultiplier = 3.0f;
+                    shared.m_secondaryAttack.m_attackRange = 2.5f;
+                    shared.m_secondaryAttack.m_attackHeight = 1.0f;
+                    shared.m_secondaryAttack.m_attackAngle = 30f;
+                    shared.m_secondaryAttack.m_attackRayWidth = 0.5f;
+                    shared.m_secondaryAttack.m_lowerDamagePerHit = true;
+                    shared.m_secondaryAttack.m_multiHit = true;
+                }
+
+                // 5. Tower Shield Movement Speed Penalty
+                if (ModConfig.ShieldOverhaulEnabled.Value && shared.m_itemType == ItemDrop.ItemData.ItemType.Shield &&
+                    shared.m_timedBlockBonus <= 1.01f)
+                {
+                    shared.m_movementModifier = ModConfig.TowerShieldMovementModifier.Value;
                 }
             }
         }
