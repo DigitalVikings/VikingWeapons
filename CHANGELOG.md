@@ -2,6 +2,13 @@
 
 All notable changes to **VikingWeapons** will be documented in this file.
 
+## [0.3.1] - 2026-12-11
+
+### Changed
+- **VikingLib 0.5.0 Alignment**: Updated to require VikingLib 0.5.0 and standardized Jotunn as a required dependency for consistent server-synced configuration.
+- **Live Config & Weapon Families**: Reorganized settings by weapon family so toggling features or tuning values in-game applies immediately without restarting.
+- **Configuration Migration**: Automatically migrates legacy config entries and cleans up deprecated settings on startup.
+
 ## [0.3.0] - 2026-11-03
 
 ### Added

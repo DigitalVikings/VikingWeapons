@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
 using VikingLib.Combat.Attacks;
+using VikingLib.Equipment;
 using VikingWeapons.Configuration;
 
 namespace VikingWeapons.Patches
@@ -145,9 +146,7 @@ namespace VikingWeapons.Patches
             if (prefab == null) return false;
 
             var itemDrop = prefab.GetComponent<ItemDrop>();
-            bool isSpear = itemDrop?.m_itemData?.m_shared != null &&
-                           itemDrop.m_itemData.m_shared.m_skillType == Skills.SkillType.Spears &&
-                           itemDrop.m_itemData.m_shared.m_itemType == ItemDrop.ItemData.ItemType.OneHandedWeapon;
+            bool isSpear = itemDrop?.m_itemData != null && EquipmentRegistry.IsFamily(itemDrop.m_itemData, EquipmentIds.Spear1H);
 
             SpearHashCache[hash] = isSpear;
             return isSpear;
