@@ -1,3 +1,5 @@
+> **Archived & Moved**: Development of **VikingWeapons** has moved to the [DigitalVikings-Valheim](https://github.com/DigitalVikings/DigitalVikings-Valheim/tree/main/mods/VikingWeapons) monorepo. This repository is archived for historical reference.
+
 # VikingWeapons
 
 **VikingWeapons** overhauls Valheim's melee weapons and shields so each weapon class has a distinct combat role and attack identity.
