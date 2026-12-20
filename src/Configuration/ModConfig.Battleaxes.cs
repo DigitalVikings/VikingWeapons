@@ -68,8 +68,8 @@ namespace VikingWeapons.Configuration
                 config,
                 SectionBattleaxes,
                 "BattleaxePrimaryStaggerMultiplier",
-                1.50f,
-                "Stagger multiplier for Battleaxe primary swings relative to damage dealt (default 1.50x).",
+                1.00f,
+                "Stagger multiplier for Battleaxe primary swings relative to damage dealt (default 1.00x; slash does not inflict stagger).",
                 order: 65,
                 legacySection: "2. Battleaxes"
             );

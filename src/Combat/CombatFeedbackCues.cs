@@ -29,6 +29,22 @@ namespace VikingWeapons.Combat
             glow.Activate(duration);
         }
 
+        public static void FadeOutRiposteGlow(Humanoid? defender, float fadeDuration = 0.85f)
+        {
+            if (defender == null) return;
+            var vis = defender.GetVisEquipment();
+            if (vis == null) return;
+
+            var rightItem = RightItemInstanceRef(vis);
+            if (rightItem == null) return;
+
+            var glow = rightItem.GetComponent<RiposteBladeGlow>();
+            if (glow != null)
+            {
+                glow.BeginFadeOut(fadeDuration);
+            }
+        }
+
         public static void ClearRiposteGlow(Humanoid? defender)
         {
             if (defender == null) return;
@@ -84,6 +100,7 @@ namespace VikingWeapons.Combat
         private MaterialPropertyBlock? _mpb;
         private Light? _light;
         private float _expiresAt;
+        private float _fadeDuration = 0.3f;
         private bool _active;
 
         public void Activate(float duration)
@@ -104,9 +121,17 @@ namespace VikingWeapons.Combat
 
             _light.enabled = true;
             _light.intensity = 0.7f;
+            _fadeDuration = 0.3f;
             _expiresAt = Time.time + duration;
             _active = true;
             ApplyIntensity(1f);
+        }
+
+        public void BeginFadeOut(float fadeDuration)
+        {
+            if (!_active) return;
+            _fadeDuration = Mathf.Max(0.05f, fadeDuration);
+            _expiresAt = Time.time + _fadeDuration;
         }
 
         public void Deactivate()
@@ -142,7 +167,8 @@ namespace VikingWeapons.Combat
                 return;
             }
 
-            float fade = remaining < 0.3f ? Mathf.Clamp01(remaining / 0.3f) : 1f;
+            float t = remaining < _fadeDuration ? Mathf.Clamp01(remaining / _fadeDuration) : 1f;
+            float fade = t * t * (3f - 2f * t);
             ApplyIntensity(fade);
         }
 

@@ -42,6 +42,7 @@ namespace VikingWeapons
 
         private void OnDestroy()
         {
+            WeaponFamilyOverhauls.UnregisterAll();
             EquipmentRegistry.ClearFamilyOverrides(ModGUID);
             WeaponAttackRegistry.ClearOverrides(ModGUID);
             PrefabModifierRegistry.UnregisterOwner(ModGUID);

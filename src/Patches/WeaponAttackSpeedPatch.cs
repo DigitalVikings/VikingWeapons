@@ -49,6 +49,7 @@ namespace VikingWeapons.Patches
                     WeaponSecondaryStateManager.IsRiposteEligible(character))
                 {
                     WeaponSecondaryStateManager.ConsumeRiposte(character, __instance);
+                    CombatFeedbackCues.FadeOutRiposteGlow(character, 0.85f);
                 }
 
                 if (EquipmentRegistry.Resolve(weapon) is WieldableArchetype wieldable)
@@ -92,7 +93,6 @@ namespace VikingWeapons.Patches
         public static void PostfixAttackStop(Attack __instance)
         {
             WeaponSecondaryStateManager.ClearRiposteAttack(__instance);
-            CombatFeedbackCues.ClearRiposteGlow(HumanoidAttackHelper.GetCharacter(__instance));
         }
 
         private static void MultiplyAnimSpeed(ZSyncAnimation zanim, float factor)

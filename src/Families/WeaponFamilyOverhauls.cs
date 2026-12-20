@@ -4,6 +4,8 @@ using VikingLib.Combat;
 using VikingLib.Combat.Attacks;
 using VikingLib.Equipment;
 using VikingLib.Prefabs;
+using VikingLib.UI.Tooltip;
+using VikingLib.UI.Tooltip.Model;
 using VikingWeapons.Combat;
 using VikingWeapons.Configuration;
 
@@ -15,6 +17,8 @@ namespace VikingWeapons.Families
     /// </summary>
     public static class WeaponFamilyOverhauls
     {
+        private static readonly WeaponFamilyTooltipContributor TooltipContributor = new();
+
         public static void RegisterAll()
         {
             PrefabModifierRegistry.BeginBatch();
@@ -22,8 +26,11 @@ namespace VikingWeapons.Families
             {
                 EquipmentRegistry.ClearFamilyOverrides(VikingWeaponsPlugin.ModGUID);
                 WeaponAttackRegistry.ClearOverrides(VikingWeaponsPlugin.ModGUID);
+                TooltipDocumentPipeline.UnregisterContributor(TooltipContributor);
 
                 if (!ModConfig.ModEnabled.Value) return;
+
+                TooltipDocumentPipeline.RegisterContributor(TooltipContributor);
 
                 if (ModConfig.SwordOverhaulEnabled.Value)
                     EquipmentRegistry.RegisterFamilyOverride(VikingWeaponsPlugin.ModGUID, EquipmentIds.Sword1H, new Sword1HOverhaul());
@@ -64,6 +71,117 @@ namespace VikingWeapons.Families
                 PrefabModifierRegistry.EndBatch();
             }
         }
+
+        public static void UnregisterAll()
+        {
+            TooltipDocumentPipeline.UnregisterContributor(TooltipContributor);
+        }
+
+        internal static WeaponFamilyTuning CreateLiveTuning() => new()
+        {
+            SwordPrimaryCleave = ModConfig.SwordPrimaryCleave.Value,
+            SwordDamageMultiplier = ModConfig.SwordDamageMultiplier.Value,
+            SwordFinisherMultiplier = ModConfig.SwordFinisherMultiplier.Value,
+            SwordSecondaryDamageMultiplier = ModConfig.SwordSecondaryDamageMultiplier.Value,
+            SwordSecondaryCleave = ModConfig.SwordSecondaryCleave.Value,
+            SwordSecondaryPierce = ModConfig.SwordSecondaryPierce.Value,
+            SwordRiposteEnabled = ModConfig.SwordRiposteEnabled.Value,
+            SwordRiposteWindowSeconds = ModConfig.SwordRiposteWindowSeconds.Value,
+            SwordRiposteSpeedMultiplier = ModConfig.SwordRiposteSpeedMultiplier.Value,
+            SwordRiposteDamageMultiplier = ModConfig.SwordRiposteDamageMultiplier.Value,
+
+            AxePrimaryCleave = ModConfig.AxePrimaryCleave.Value,
+            AxeFinisherMultiplier = ModConfig.AxeFinisherMultiplier.Value,
+            AxeSecondaryDamageMultiplier = ModConfig.AxeSecondaryDamageMultiplier.Value,
+            AxeSecondaryCleave = ModConfig.AxeSecondaryCleave.Value,
+            AxeSecondaryLogChopMultiplier = ModConfig.AxeSecondaryLogChopMultiplier.Value,
+
+            BattleaxeSecondaryDamageTypeBlunt = ModConfig.BattleaxeSecondaryDamageTypeBlunt.Value,
+            BattleaxePrimaryCleave = ModConfig.BattleaxePrimaryCleave.Value,
+            BattleaxeDamageMultiplier = ModConfig.BattleaxeDamageMultiplier.Value,
+            BattleaxeFinisherMultiplier = ModConfig.BattleaxeFinisherMultiplier.Value,
+            BattleaxePrimaryStaggerMultiplier = ModConfig.BattleaxePrimaryStaggerMultiplier.Value,
+            BattleaxeSecondaryDamageMultiplier = ModConfig.BattleaxeSecondaryDamageMultiplier.Value,
+            BattleaxeSecondaryStaggerMultiplier = ModConfig.BattleaxeSecondaryStaggerMultiplier.Value,
+
+            ClubPrimaryCleave = ModConfig.ClubPrimaryCleave.Value,
+            ClubDamageMultiplier = ModConfig.ClubDamageMultiplier.Value,
+            ClubFinisherMultiplier = ModConfig.ClubFinisherMultiplier.Value,
+            ClubSecondaryDamageMultiplier = ModConfig.ClubSecondaryDamageMultiplier.Value,
+            ClubSecondaryCleave = ModConfig.ClubSecondaryCleave.Value,
+            ClubSecondaryStaggerMultiplier = ModConfig.ClubSecondaryStaggerMultiplier.Value,
+            ClubSecondaryStaggerDamageMultiplier = ModConfig.ClubSecondaryStaggerDamageMultiplier.Value,
+
+            SledgeSecondaryDamageRatio = ModConfig.SledgeSecondaryDamageRatio.Value,
+
+            PolearmSecondarySlashDamage = ModConfig.PolearmSecondarySlashDamage.Value,
+            PolearmSecondaryDamageMultiplier = ModConfig.PolearmSecondaryDamageMultiplier.Value,
+            PolearmSecondaryCleave = ModConfig.PolearmSecondaryCleave.Value,
+
+            SpearPrimaryReach = ModConfig.SpearPrimaryReach.Value,
+
+            KnifePrimarySlashDamage = ModConfig.KnifePrimarySlashDamage.Value,
+            KnifeFinisherPierceDamage = ModConfig.KnifeFinisherPierceDamage.Value,
+            KnifeSecondaryPierceDamage = ModConfig.KnifeSecondaryPierceDamage.Value,
+            KnifePrimaryCleave = ModConfig.KnifePrimaryCleave.Value,
+            KnifeDamageMultiplier = ModConfig.KnifeDamageMultiplier.Value,
+            KnifeFinisherMultiplier = ModConfig.KnifeFinisherMultiplier.Value,
+            KnifeSecondaryDamageMultiplier = ModConfig.KnifeSecondaryDamageMultiplier.Value,
+            KnifeSecondaryCleave = ModConfig.KnifeSecondaryCleave.Value,
+
+            FistSecondaryBluntDamage = ModConfig.FistSecondaryBluntDamage.Value,
+            FistPrimaryCleave = ModConfig.FistPrimaryCleave.Value,
+            FistDamageMultiplier = ModConfig.FistDamageMultiplier.Value,
+            FistSecondaryDamageMultiplier = ModConfig.FistSecondaryDamageMultiplier.Value,
+            FistSecondaryCleave = ModConfig.FistSecondaryCleave.Value,
+
+            TowerShieldMovementModifier = ModConfig.TowerShieldMovementModifier.Value
+        };
+    }
+
+    internal sealed class WeaponFamilyTooltipContributor : ITooltipContributor
+    {
+        public int Priority => 50;
+
+        public bool CanContribute(ITooltipContext context)
+        {
+            if (!ModConfig.ModEnabled.Value) return false;
+            if (!context.TryGetSubject<ItemDrop.ItemData>(out var item) || item == null) return false;
+            if (!context.TryGetMetadata<ItemArchetype>("archetype", out var archetype)) return false;
+
+            return archetype is Sword1HOverhaul or Mace1HOverhaul or Axe1HOverhaul;
+        }
+
+        public void Contribute(TooltipDocument document, ITooltipContext context)
+        {
+            if (!context.TryGetSubject<ItemDrop.ItemData>(out var item) || item == null) return;
+            if (!context.TryGetMetadata<ItemArchetype>("archetype", out var archetype) || archetype == null) return;
+
+            if (!item.HaveSecondaryAttack()) return;
+
+            var passive = WeaponFamilyProfiles.TryGetPassiveCallout(archetype.Id, WeaponFamilyOverhauls.CreateLiveTuning());
+            if (!passive.HasValue) return;
+
+            if (!string.IsNullOrWhiteSpace(passive.Value.TargetAttack))
+            {
+                document.AddAttackEffect(
+                    targetAttackTitle: passive.Value.TargetAttack!,
+                    title: passive.Value.Title,
+                    body: passive.Value.Body,
+                    iconId: "keystone");
+            }
+            else
+            {
+                document.AddCallout(
+                    title: passive.Value.Title,
+                    body: passive.Value.Body,
+                    tag: null,
+                    tone: TooltipTone.Accent,
+                    visibility: TooltipVisibility.Always,
+                    order: 68,
+                    iconId: "keystone");
+            }
+        }
     }
 
     public sealed class Sword1HOverhaul : MeleeWeaponArchetype
@@ -72,24 +190,8 @@ namespace VikingWeapons.Families
             : base(EquipmentIds.Sword1H, "1H Sword", Skills.SkillType.Swords, EquipmentIds.Sword1H,
                    Handedness.OneHanded, tags: new[] { EquipmentTags.OneHanded }) { }
 
-        public override WeaponAttackProfile BuildAttackProfile()
-        {
-            var profile = new WeaponAttackProfile();
-            float cleave = ModConfig.SwordPrimaryCleave.Value;
-            profile.AddStep("primary_1", ModConfig.SwordDamageMultiplier.Value, cleave);
-            profile.AddStep("primary_2", ModConfig.SwordDamageMultiplier.Value, cleave);
-            profile.AddStep("primary_3", ModConfig.SwordFinisherMultiplier.Value, cleave);
-
-            var sec = new AttackStepModifiers(ModConfig.SwordSecondaryDamageMultiplier.Value, ModConfig.SwordSecondaryCleave.Value);
-            if (ModConfig.SwordSecondaryPierce.Value) sec.OverrideDamageType = DamageType.Pierce;
-            if (ModConfig.SwordRiposteEnabled.Value)
-            {
-                sec.TraitLabel = "Riposte";
-                sec.TraitValue = $"+{Mathf.RoundToInt((ModConfig.SwordRiposteDamageMultiplier.Value - 1f) * 100f)}% Pierce";
-            }
-            profile.Steps["secondary"] = sec;
-            return profile;
-        }
+        public override WeaponAttackProfile BuildAttackProfile() =>
+            WeaponFamilyProfiles.BuildSword1H(WeaponFamilyOverhauls.CreateLiveTuning());
 
         public override void OnParry(Humanoid defender, Character? attacker, HitData hit)
         {
@@ -131,14 +233,6 @@ namespace VikingWeapons.Families
         {
             return speedScale * GetAttackSpeedMultiplier(character, weapon, attack, isSecondary);
         }
-
-        public override IEnumerable<string>? GetTooltipLines(ItemDrop.ItemData item, Player? player)
-        {
-            if (!ModConfig.SwordRiposteEnabled.Value || !item.HaveSecondaryAttack()) return null;
-            float dmgPct = Mathf.RoundToInt((ModConfig.SwordRiposteDamageMultiplier.Value - 1f) * 100f);
-            float spdPct = Mathf.RoundToInt((ModConfig.SwordRiposteSpeedMultiplier.Value - 1f) * 100f);
-            return new[] { $"• Riposte (Secondary): <color=#EAA858>+{dmgPct}%</color> Pierce damage & <color=#EAA858>+{spdPct}%</color> speed after parry" };
-        }
     }
 
     public sealed class Axe1HOverhaul : MeleeWeaponArchetype
@@ -147,27 +241,8 @@ namespace VikingWeapons.Families
             : base(EquipmentIds.Axe1H, "1H Axe", Skills.SkillType.Axes, EquipmentIds.Axe1H,
                    Handedness.OneHanded, tags: new[] { EquipmentTags.OneHanded, EquipmentTags.Woodcutting }) { }
 
-        public override WeaponAttackProfile BuildAttackProfile()
-        {
-            var profile = new WeaponAttackProfile();
-            float cleave = ModConfig.AxePrimaryCleave.Value;
-            profile.AddStep("primary_1", 1.0f, cleave);
-            profile.AddStep("primary_2", 1.0f, cleave);
-            profile.AddStep("primary_3", ModConfig.AxeFinisherMultiplier.Value, cleave);
-
-            var sec = new AttackStepModifiers(ModConfig.AxeSecondaryDamageMultiplier.Value, ModConfig.AxeSecondaryCleave.Value)
-            {
-                OverrideDamageType = DamageType.Slash
-            };
-            float logMult = ModConfig.AxeSecondaryLogChopMultiplier.Value;
-            if (logMult > 1.001f)
-            {
-                sec.TraitLabel = "Log Splitter";
-                sec.TraitValue = $"{logMult:0.#}x Chop";
-            }
-            profile.Steps["secondary"] = sec;
-            return profile;
-        }
+        public override WeaponAttackProfile BuildAttackProfile() =>
+            WeaponFamilyProfiles.BuildAxe1H(WeaponFamilyOverhauls.CreateLiveTuning());
 
         public override void OnAttackerModifiers(DamageContext ctx, WeaponAttackInfo attackInfo)
         {
@@ -191,15 +266,6 @@ namespace VikingWeapons.Families
             if (!ModConfig.AxeSecondarySpeedEnabled.Value) return speedScale;
             string currentAnim = attack?.m_attackAnimation ?? weapon.m_shared?.m_secondaryAttack?.m_attackAnimation ?? "";
             return currentAnim == "axe_secondary" ? speedScale * ModConfig.AxeSecondarySpeedMultiplier.Value : speedScale;
-        }
-
-        public override IEnumerable<string>? GetTooltipLines(ItemDrop.ItemData item, Player? player)
-        {
-            if (!item.HaveSecondaryAttack()) return null;
-            float logMult = ModConfig.AxeSecondaryLogChopMultiplier.Value;
-            return logMult > 1.001f
-                ? new[] { $"• Log Splitter (Secondary Chop): <color=#EAA858>{logMult:0.#}x</color> vs fallen logs" }
-                : null;
         }
     }
 
@@ -225,29 +291,12 @@ namespace VikingWeapons.Families
 
         public override WeaponAttackProfile BuildAttackProfile()
         {
-            var profile = new WeaponAttackProfile();
-            float cleave = ModConfig.BattleaxePrimaryCleave.Value;
-            float pStagger = ModConfig.BattleaxePrimaryStaggerMultiplier.Value;
+            var profile = WeaponFamilyProfiles.BuildBattleaxe2H(WeaponFamilyOverhauls.CreateLiveTuning());
             float pForce = ModConfig.BattleaxePrimaryKnockbackMultiplier.Value;
-
-            profile.AddStep("primary_1", ModConfig.BattleaxeDamageMultiplier.Value, cleave);
-            profile.Steps["primary_1"].StaggerMultiplier = pStagger;
             profile.Steps["primary_1"].ForceMultiplier = pForce;
-
-            profile.AddStep("primary_2", ModConfig.BattleaxeDamageMultiplier.Value, cleave);
-            profile.Steps["primary_2"].StaggerMultiplier = pStagger;
             profile.Steps["primary_2"].ForceMultiplier = pForce;
-
-            profile.AddStep("primary_3", ModConfig.BattleaxeFinisherMultiplier.Value, cleave);
-            profile.Steps["primary_3"].StaggerMultiplier = pStagger;
             profile.Steps["primary_3"].ForceMultiplier = pForce;
-
-            var sec = new AttackStepModifiers(ModConfig.BattleaxeSecondaryDamageMultiplier.Value, 0.375f);
-            if (ModConfig.BattleaxeSecondaryDamageTypeBlunt.Value) sec.OverrideDamageType = DamageType.Blunt;
-            sec.SetMultiplier(DamageType.Chop, 0f);
-            sec.StaggerMultiplier = ModConfig.BattleaxeSecondaryStaggerMultiplier.Value;
-            sec.ForceMultiplier = ModConfig.BattleaxeSecondaryKnockbackMultiplier.Value;
-            profile.Steps["secondary"] = sec;
+            profile.Steps["secondary"].ForceMultiplier = ModConfig.BattleaxeSecondaryKnockbackMultiplier.Value;
             return profile;
         }
 
@@ -283,24 +332,8 @@ namespace VikingWeapons.Families
             }
         }
 
-        public override WeaponAttackProfile BuildAttackProfile()
-        {
-            var profile = new WeaponAttackProfile();
-            float cleave = ModConfig.ClubPrimaryCleave.Value;
-            profile.AddStep("primary_1", ModConfig.ClubDamageMultiplier.Value, cleave);
-            profile.AddStep("primary_2", ModConfig.ClubDamageMultiplier.Value, cleave);
-            profile.AddStep("primary_3", ModConfig.ClubFinisherMultiplier.Value, cleave);
-
-            var sec = new AttackStepModifiers(ModConfig.ClubSecondaryDamageMultiplier.Value, ModConfig.ClubSecondaryCleave.Value);
-            float staggerMult = ModConfig.ClubSecondaryStaggerDamageMultiplier.Value;
-            if (staggerMult > 1.001f)
-            {
-                sec.TraitLabel = "Stagger damage";
-                sec.TraitValue = $"{staggerMult:0.#}x";
-            }
-            profile.Steps["secondary"] = sec;
-            return profile;
-        }
+        public override WeaponAttackProfile BuildAttackProfile() =>
+            WeaponFamilyProfiles.BuildMace1H(WeaponFamilyOverhauls.CreateLiveTuning());
 
         public override void OnAttackerModifiers(DamageContext ctx, WeaponAttackInfo attackInfo)
         {
@@ -325,15 +358,6 @@ namespace VikingWeapons.Families
             if (!ModConfig.ClubSecondarySpeedEnabled.Value) return speedScale;
             string currentAnim = attack?.m_attackAnimation ?? weapon.m_shared?.m_secondaryAttack?.m_attackAnimation ?? "";
             return currentAnim == "club_secondary" ? speedScale * ModConfig.ClubSecondarySpeedMultiplier.Value : speedScale;
-        }
-
-        public override IEnumerable<string>? GetTooltipLines(ItemDrop.ItemData item, Player? player)
-        {
-            if (!item.HaveSecondaryAttack()) return null;
-            float staggerMult = ModConfig.ClubSecondaryStaggerDamageMultiplier.Value;
-            return staggerMult > 1.001f
-                ? new[] { $"• Stagger damage (Secondary Attack): <color=#EAA858>{staggerMult:0.#}x</color>" }
-                : null;
         }
     }
 
@@ -366,33 +390,14 @@ namespace VikingWeapons.Families
             shared.m_secondaryAttack.m_multiHit = true;
         }
 
-        public override WeaponAttackProfile BuildAttackProfile()
-        {
-            var profile = new WeaponAttackProfile();
-            profile.AddStep("primary_1", 1.0f, 1.0f);
-
-            var sec = new AttackStepModifiers(ModConfig.SledgeSecondaryDamageRatio.Value, 0.375f)
-            {
-                OverrideDamageType = DamageType.Blunt,
-                TraitLabel = "Haft Jab",
-                TraitValue = $"{ModConfig.SledgeSecondaryDamageRatio.Value:0.#}x Blunt"
-            };
-            profile.Steps["secondary"] = sec;
-            return profile;
-        }
+        public override WeaponAttackProfile BuildAttackProfile() =>
+            WeaponFamilyProfiles.BuildSledge2H(WeaponFamilyOverhauls.CreateLiveTuning());
 
         public override float GetAttackSpeedMultiplier(Humanoid character, ItemDrop.ItemData weapon, Attack? attack, bool isSecondary)
             => isSecondary ? 1.4f : 1.0f;
 
         public override float AdjustAnimEventSpeed(Humanoid character, ItemDrop.ItemData weapon, Attack? attack, bool isSecondary, float speedScale)
             => isSecondary ? speedScale * 1.4f : speedScale;
-
-        public override IEnumerable<string>? GetTooltipLines(ItemDrop.ItemData item, Player? player)
-        {
-            if (!item.HaveSecondaryAttack()) return null;
-            float ratio = ModConfig.SledgeSecondaryDamageRatio.Value;
-            return new[] { $"• Haft Jab (Secondary): <color=#EAA858>{ratio:0.#}x</color> fast blunt interrupt" };
-        }
     }
 
     public sealed class PolearmOverhaul : MeleeWeaponArchetype
@@ -408,18 +413,8 @@ namespace VikingWeapons.Families
             shared.m_secondaryAttack.m_forceMultiplier = 5.0f * ModConfig.PolearmSecondaryKnockbackMultiplier.Value;
         }
 
-        public override WeaponAttackProfile BuildAttackProfile()
-        {
-            var profile = new WeaponAttackProfile();
-            profile.AddStep("primary_1", 1.0f, 0.375f);
-            profile.AddStep("primary_2", 1.0f, 0.375f);
-            profile.AddStep("primary_3", 2.0f, 0.375f);
-
-            var sec = new AttackStepModifiers(ModConfig.PolearmSecondaryDamageMultiplier.Value, ModConfig.PolearmSecondaryCleave.Value);
-            if (ModConfig.PolearmSecondarySlashDamage.Value) sec.OverrideDamageType = DamageType.Slash;
-            profile.Steps["secondary"] = sec;
-            return profile;
-        }
+        public override WeaponAttackProfile BuildAttackProfile() =>
+            WeaponFamilyProfiles.BuildPolearm(WeaponFamilyOverhauls.CreateLiveTuning());
 
         public override void OnAttackerModifiers(DamageContext ctx, WeaponAttackInfo attackInfo)
         {
@@ -461,15 +456,8 @@ namespace VikingWeapons.Families
             if (ModConfig.SpearPrimaryHeight.Value > 0f) shared.m_attack.m_attackHeight = ModConfig.SpearPrimaryHeight.Value;
         }
 
-        public override WeaponAttackProfile BuildAttackProfile()
-        {
-            var profile = new WeaponAttackProfile();
-            profile.AddStep("primary_1", 1.0f, 0.375f);
-
-            var sec = new AttackStepModifiers(1.5f, 0f);
-            profile.Steps["secondary"] = sec;
-            return profile;
-        }
+        public override WeaponAttackProfile BuildAttackProfile() =>
+            WeaponFamilyProfiles.BuildSpear1H(WeaponFamilyOverhauls.CreateLiveTuning());
 
         public override float GetAttackSpeedMultiplier(Humanoid character, ItemDrop.ItemData weapon, Attack? attack, bool isSecondary)
         {
@@ -498,28 +486,8 @@ namespace VikingWeapons.Families
             : base(EquipmentIds.Knife1H, "1H Knife", Skills.SkillType.Knives, EquipmentIds.Knife1H,
                    Handedness.OneHanded, tags: new[] { EquipmentTags.OneHanded }) { }
 
-        public override WeaponAttackProfile BuildAttackProfile()
-        {
-            var profile = new WeaponAttackProfile();
-            float cleave = ModConfig.KnifePrimaryCleave.Value;
-
-            var p1 = new AttackStepModifiers(ModConfig.KnifeDamageMultiplier.Value, cleave);
-            if (ModConfig.KnifePrimarySlashDamage.Value) p1.OverrideDamageType = DamageType.Slash;
-            profile.Steps["primary_1"] = p1;
-
-            var p2 = new AttackStepModifiers(ModConfig.KnifeDamageMultiplier.Value, cleave);
-            if (ModConfig.KnifePrimarySlashDamage.Value) p2.OverrideDamageType = DamageType.Slash;
-            profile.Steps["primary_2"] = p2;
-
-            var p3 = new AttackStepModifiers(ModConfig.KnifeFinisherMultiplier.Value, cleave);
-            if (ModConfig.KnifeFinisherPierceDamage.Value) p3.OverrideDamageType = DamageType.Pierce;
-            profile.Steps["primary_3"] = p3;
-
-            var sec = new AttackStepModifiers(ModConfig.KnifeSecondaryDamageMultiplier.Value, ModConfig.KnifeSecondaryCleave.Value);
-            if (ModConfig.KnifeSecondaryPierceDamage.Value) sec.OverrideDamageType = DamageType.Pierce;
-            profile.Steps["secondary"] = sec;
-            return profile;
-        }
+        public override WeaponAttackProfile BuildAttackProfile() =>
+            WeaponFamilyProfiles.BuildKnife1H(WeaponFamilyOverhauls.CreateLiveTuning());
     }
 
     public class UnarmedOverhaul : MeleeWeaponArchetype
@@ -530,18 +498,8 @@ namespace VikingWeapons.Families
         protected UnarmedOverhaul(string id, string name, Handedness handedness, string[] tags)
             : base(id, name, Skills.SkillType.Unarmed, id, handedness, tags: tags) { }
 
-        public override WeaponAttackProfile BuildAttackProfile()
-        {
-            var profile = new WeaponAttackProfile();
-            float cleave = ModConfig.FistPrimaryCleave.Value;
-            profile.AddStep("primary_1", ModConfig.FistDamageMultiplier.Value, cleave);
-            profile.AddStep("primary_2", ModConfig.FistDamageMultiplier.Value, cleave);
-
-            var kick = new AttackStepModifiers(ModConfig.FistSecondaryDamageMultiplier.Value, ModConfig.FistSecondaryCleave.Value);
-            if (ModConfig.FistSecondaryBluntDamage.Value) kick.OverrideDamageType = DamageType.Blunt;
-            profile.Steps["secondary"] = kick;
-            return profile;
-        }
+        public override WeaponAttackProfile BuildAttackProfile() =>
+            WeaponFamilyProfiles.BuildUnarmedOrFist(WeaponFamilyOverhauls.CreateLiveTuning());
 
         public override float GetAttackSpeedMultiplier(Humanoid character, ItemDrop.ItemData weapon, Attack? attack, bool isSecondary)
             => isSecondary ? ModConfig.FistSecondaryAttackSpeedMultiplier.Value : ModConfig.FistPrimaryAttackSpeedMultiplier.Value;
@@ -550,14 +508,6 @@ namespace VikingWeapons.Families
         {
             float mult = GetAttackSpeedMultiplier(character, weapon, attack, isSecondary);
             return Mathf.Abs(mult - 1.0f) > 0.001f ? speedScale * mult : speedScale;
-        }
-
-        public override IEnumerable<string>? GetTooltipLines(ItemDrop.ItemData item, Player? player)
-        {
-            float speedMult = ModConfig.FistPrimaryAttackSpeedMultiplier.Value;
-            return Mathf.Abs(speedMult - 1.0f) > 0.01f
-                ? new[] { $"• Attack Speed: <color=#EAA858>+{Mathf.RoundToInt((speedMult - 1f) * 100f)}%</color>" }
-                : null;
         }
     }
 
